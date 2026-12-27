@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "dejvax_terrain_tools",
+  "version": "${version}",
+  "name": "Dejvax Terrain Tools",
+  "description": "Smart Terraforming — preview-first terrain editing with protected regions and undo/redo.",
+  "authors": ["Dejvax"],
+  "contact": {"homepage": "https://machihatten.me"},
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {"main": ["me.machihatten.terrain.TerrainTools"]},
+  "depends": {"fabricloader": ">=0.20.1", "minecraft": "26.3", "java": ">=25", "fabric-api": "*"}
+}

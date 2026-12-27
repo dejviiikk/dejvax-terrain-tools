@@ -1,0 +1,14 @@
+.gradle/
+build/
+run/
+out/
+.idea/
+.vscode/
+*.iml
+*.log
+.env
+.env.*
+*.jks
+*.keystore
+Thumbs.db
+.DS_Store
