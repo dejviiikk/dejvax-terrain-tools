@@ -33,7 +33,9 @@ public final class ToolboxService {
         int height;double slope;
         final Deque<Plan<BlockState>> undo=new ArrayDeque<>(),redo=new ArrayDeque<>();
         final Deque<String> history=new ArrayDeque<>();
-        BrushSettings settings(){return settings.computeIfAbsent(tool,k->BrushSettings.defaults());}
+        BrushSettings settings(){return settings.computeIfAbsent(tool,k->new BrushSettings(4,BrushSettings.Shape.CIRCLE,
+            k==ToolKind.RAISE_TOOL||k==ToolKind.LOWER_TOOL?1:100,64,
+            k==ToolKind.SMOOTH_TOOL?2:0,BrushSettings.Material.GRASS,BrushSettings.Vegetation.PLANTS,false));}
     }
     private static final Map<UUID,Session> SESSIONS=new HashMap<>();
     private static List<Protection> protections=new ArrayList<>();
@@ -97,10 +99,16 @@ public final class ToolboxService {
         Session s=session(p);
         if(s.tool!=tool){invalidate(s);s.tool=tool;}s.picking="";send(p,s,true,"");
     }
+    public static void context(ServerPlayer p,ToolKind tool){
+        if(!allowed(p)){p.sendSystemMessage(Component.translatable("terrain.error.permission"));return;}
+        Session s=session(p);if(!busy()&&s.tool!=tool){invalidate(s);s.tool=tool;}
+        send(p,s,true,"",true);
+    }
     public static void click(ServerPlayer p,ToolKind tool,BlockPos block,boolean left){
         if(!allowed(p)){p.sendSystemMessage(Component.translatable("terrain.error.permission"));return;}
         Session s=session(p);
-        if(busy()){send(p,s,false,"terrain.error.busy");return;}
+        if(left&&tool!=ToolKind.SELECTION_WAND){handle(p,new ToolboxPackets.Action("cancel","",s.revision));return;}
+        if(busy())return; // Holding use must not flood chat or replace the progress instruction.
         if(!reachable(p,block)){send(p,s,false,"terrain.error.distance");return;}
         invalidate(s);s.tool=tool;
         Pos point=new Pos(block.getX(),block.getY(),block.getZ());
@@ -109,8 +117,9 @@ public final class ToolboxService {
             send(p,s,false,"terrain.selection.saved");
         }else{
             s.anchor=point;
-            if(tool==ToolKind.TERRAIN_INSPECTOR)inspect(p,s);
-            send(p,s,true,"");
+            if(tool==ToolKind.TERRAIN_INSPECTOR){handle(p,new ToolboxPackets.Action("inspect","",s.revision));return;}
+            if(tool==ToolKind.FLATTEN_TOOL)s.settings.put(tool,s.settings().withTarget(new MinecraftWorld(p.level()).height(point.x(),point.z())));
+            handle(p,new ToolboxPackets.Action("preview","",s.revision));
         }
     }
     private static boolean reachable(ServerPlayer p,BlockPos block){return block.distToCenterSqr(p.getEyePosition())<=100&&p.level().hasChunkAt(block)&&p.level().getWorldBorder().isWithinBounds(block);}
@@ -119,10 +128,10 @@ public final class ToolboxService {
     public static void handle(ServerPlayer p,ToolboxPackets.Action action){
         if(!allowed(p)){p.sendSystemMessage(Component.translatable("terrain.error.permission"));return;}
         Session s=session(p);
-        if(!(p.getMainHandItem().getItem() instanceof TerrainItems.Tool)&&!(p.getOffhandItem().getItem() instanceof TerrainItems.Tool)){
+        if(!action.op().equals("cancel")&&!(p.getMainHandItem().getItem() instanceof TerrainItems.Tool)&&!(p.getOffhandItem().getItem() instanceof TerrainItems.Tool)){
             send(p,s,false,"terrain.error.tool");return;
         }
-        long now=System.nanoTime();if(now-s.lastAction<30_000_000L)return;s.lastAction=now;
+        long now=System.nanoTime();if(!action.op().equals("cancel")&&now-s.lastAction<30_000_000L)return;s.lastAction=now;
         try{
             if(protectionLoadFailed)throw new IllegalArgumentException("terrain.error.protections");
             if(action.op().equals("cancel")){
@@ -135,6 +144,9 @@ public final class ToolboxService {
             if(!action.op().equals("refresh"))s.message="";
             switch(action.op()){
                 case "refresh"->{}
+                case "context"->{send(p,s,true,"",true);return;}
+                case "resize"->{int delta=Integer.parseInt(action.json());if(delta!=-1&&delta!=1)throw new IllegalArgumentException("terrain.error.settings");
+                    BrushSettings settings=s.settings();invalidate(s);s.settings.put(s.tool,settings.withRadius(Math.clamp(settings.radius()+delta,1,31)));}
                 case "settings"->{BrushSettings settings=JSON.fromJson(action.json(),BrushSettings.class);
                     if(settings==null)throw new IllegalArgumentException("terrain.error.settings");
                     invalidate(s);s.settings.put(s.tool,settings);}
@@ -257,6 +269,12 @@ public final class ToolboxService {
                 invalidate(entry.getValue());if(p!=null)send(p,entry.getValue(),false,"terrain.error.expired");
             }
         }
+        // Holding a tool is enough to discover the HUD/settings. Switching tools discards an unconfirmed preview.
+        for(ServerPlayer p:server.getPlayerList().getPlayers()){
+            if(!(p.getMainHandItem().getItem() instanceof TerrainItems.Tool tool)||!allowed(p))continue;
+            boolean fresh=!SESSIONS.containsKey(p.getUUID());Session s=session(p);
+            if(!busy()&&(fresh||s.tool!=tool.kind)){invalidate(s);s.tool=tool.kind;send(p,s,false,"");}
+        }
     }
     private static boolean safeAt(ServerLevel level,Pos pos){
         if(protectedAt(level,pos)||level.getBlockEntity(MinecraftWorld.pos(pos))!=null||!level.getWorldBorder().isWithinBounds(MinecraftWorld.pos(pos)))return false;
@@ -286,6 +304,9 @@ public final class ToolboxService {
         }
     }
     private static void send(ServerPlayer p,Session s,boolean open,String message){
+        send(p,s,open,message,false);
+    }
+    private static void send(ServerPlayer p,Session s,boolean open,String message,boolean compact){
         if(!ServerPlayNetworking.canSend(p,ToolboxPackets.View.TYPE))return;
         if(!message.isEmpty())s.message=message;
         int completed=0,total=0;
@@ -293,8 +314,7 @@ public final class ToolboxService {
         if(editing!=null&&editing.session==s){completed=editing.edit.written();total=editing.edit.total();}
         var state=new ToolboxPackets.State(s.tool,s.settings(),s.a,s.b,s.anchor,s.phase,completed,total,
             s.pending==null?(editing!=null&&editing.session==s?total:0):s.pending.changes().size(),s.undo.size(),s.redo.size(),s.message,List.copyOf(s.history),s.height,s.slope,s.revision);
-        ServerPlayNetworking.send(p,new ToolboxPackets.View(JSON.toJson(state),open));
-        if(!open&&!message.isEmpty())p.sendSystemMessage(Component.translatable(s.message));
+        ServerPlayNetworking.send(p,new ToolboxPackets.View(JSON.toJson(state),open,compact));
     }
     private ToolboxService(){}
 }

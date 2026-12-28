@@ -33,9 +33,10 @@ public final class ToolboxClientGameTest implements FabricClientGameTest {
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(TerrainItems.ITEMS.get(kind)));
         var context=new UseOnContext(p,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(pos),Direction.UP,pos,false));
         check(TerrainItems.ITEMS.get(kind).useOn(context)==InteractionResult.SUCCESS,"Item did not handle useOn");
+        ToolboxService.open(p,kind); // Explicitly exercise the retained advanced toolbox after targeting.
     }
     private static void action(ClientGameTestContext c,String op){c.runOnClient(mc->TerrainClient.send(op,""));c.waitTicks(3);}
-    private static void configure(ClientGameTestContext c,BrushSettings settings){c.runOnClient(mc->TerrainClient.send("settings",ToolboxPackets.JSON.toJson(settings)));c.waitTicks(3);}
+    private static void configure(ClientGameTestContext c,BrushSettings settings){c.waitFor(mc->TerrainClient.state.phase().equals("idle")||TerrainClient.state.phase().equals("preview"),600);c.runOnClient(mc->TerrainClient.send("settings",ToolboxPackets.JSON.toJson(settings)));c.waitTicks(3);}
     private static void idle(ClientGameTestContext c){c.waitFor(mc->TerrainClient.state!=null&&TerrainClient.state.phase().equals("idle"),600);}
     private static void preview(ClientGameTestContext c){
         c.clickScreenButton("terrain.preview");
@@ -82,7 +83,7 @@ public final class ToolboxClientGameTest implements FabricClientGameTest {
                 var result=AttackBlockCallback.EVENT.invoker().interact(p,p.level(),InteractionHand.MAIN_HAND,new BlockPos(-2,64,-2),Direction.UP);
                 check(result==InteractionResult.SUCCESS,"Wand should consume left click");
                 click(p,ToolKind.SELECTION_WAND,new BlockPos(2,66,2));
-                TerrainItems.ITEMS.get(ToolKind.SELECTION_WAND).use(p.level(),p,InteractionHand.MAIN_HAND);
+                ToolboxService.open(p,ToolKind.SELECTION_WAND);
             });
             c.waitFor(mc->mc.gui.screen() instanceof ToolboxScreen&&TerrainClient.state.a()!=null&&TerrainClient.state.b()!=null,200);
             c.takeScreenshot("020-selection-wand");c.clickScreenButton("terrain.protect");c.waitTicks(5);
@@ -91,7 +92,7 @@ public final class ToolboxClientGameTest implements FabricClientGameTest {
             c.clickScreenButton("terrain.preview");c.waitFor(mc->TerrainClient.state.phase().equals("preview"),600);
             check(c.computeOnClient(mc->TerrainClient.state.count())==0,"Protected selection should suppress brush edits");
             c.takeScreenshot("020-protected-area");
-            world.getServer().runOnServer(server->{var p=connection.getServerPlayer();p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(TerrainItems.ITEMS.get(ToolKind.SELECTION_WAND)));TerrainItems.ITEMS.get(ToolKind.SELECTION_WAND).use(p.level(),p,InteractionHand.MAIN_HAND);});
+            world.getServer().runOnServer(server->{var p=connection.getServerPlayer();p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(TerrainItems.ITEMS.get(ToolKind.SELECTION_WAND)));ToolboxService.open(p,ToolKind.SELECTION_WAND);});
             c.waitFor(mc->TerrainClient.state.tool()==ToolKind.SELECTION_WAND,200);c.clickScreenButton("terrain.unprotect");c.waitTicks(5);
             for(var kind:List.of(ToolKind.FLATTEN_TOOL,ToolKind.RAISE_TOOL,ToolKind.LOWER_TOOL,ToolKind.SMOOTH_TOOL,ToolKind.VEGETATION_TOOL)){
                 world.getServer().runOnServer(server->{
@@ -123,7 +124,7 @@ public final class ToolboxClientGameTest implements FabricClientGameTest {
                 });
                 c.runOnClient(mc->mc.gui.setScreen(null));
                 c.waitFor(mc->TerrainClient.renderedFrames>0&&TerrainClient.renderedGhosts>0,200);c.takeScreenshot("020-"+kind.id()+"-world-overlay");
-                world.getServer().runOnServer(server->{var p=connection.getServerPlayer();TerrainItems.ITEMS.get(kind).use(p.level(),p,InteractionHand.MAIN_HAND);});
+                world.getServer().runOnServer(server->{var p=connection.getServerPlayer();ToolboxService.open(p,kind);});
                 c.waitFor(mc->mc.gui.screen() instanceof ToolboxScreen,200);c.waitTicks(3);
                 c.clickScreenButton("terrain.apply");c.waitTicks(3);idle(c);
                 check(c.computeOnClient(mc->TerrainClient.state.undo())>0,"Operation did not reach history");
@@ -196,10 +197,10 @@ public final class ToolboxClientGameTest implements FabricClientGameTest {
             updateScenario(c);
             c.runOnClient(mc->mc.gui.setScreen(new ToolboxScreen()));configure(c,settings());preview(c);
             world.getServer().runOnServer(server->{var p=connection.getServerPlayer();p.teleportTo(server.getLevel(Level.NETHER),.5,90,.5,Set.of(),180,0,false);});
-            c.waitFor(mc->mc.level!=null&&mc.level.dimension().equals(Level.NETHER)&&TerrainClient.state.tool()==ToolKind.SELECTION_WAND&&TerrainClient.state.a()==null&&TerrainClient.ghosts.isEmpty(),1000);
+            c.waitFor(mc->mc.level!=null&&mc.level.dimension().equals(Level.NETHER)&&TerrainClient.state.tool()==ToolKind.RAISE_TOOL&&TerrainClient.state.a()==null&&TerrainClient.ghosts.isEmpty(),1000);
             world.getServer().runOnServer(server->{var p=connection.getServerPlayer();p.teleportTo(server.overworld(),.5,68,6.5,Set.of(),180,48,false);});
             c.waitFor(mc->mc.level!=null&&mc.level.dimension().equals(Level.OVERWORLD),1000);
-            world.getServer().runOnServer(server->{var p=connection.getServerPlayer();TerrainItems.ITEMS.get(ToolKind.RAISE_TOOL).use(p.level(),p,InteractionHand.MAIN_HAND);});
+            world.getServer().runOnServer(server->{var p=connection.getServerPlayer();ToolboxService.open(p,ToolKind.RAISE_TOOL);});
             c.waitFor(mc->TerrainClient.state.tool()==ToolKind.RAISE_TOOL&&mc.gui.screen() instanceof ToolboxScreen,200);
             c.runOnClient(mc->{mc.options.languageCode="cs_cz";mc.getLanguageManager().setSelected("cs_cz");mc.reloadResourcePacks();});
             c.waitFor(mc->Component.translatable("terrain.preview").getString().equals("Vytvořit náhled"),400);
