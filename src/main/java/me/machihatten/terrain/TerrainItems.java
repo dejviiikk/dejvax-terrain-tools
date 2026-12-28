@@ -32,12 +32,15 @@ public final class TerrainItems {
         public final ToolKind kind;
         Tool(Properties props,ToolKind kind){super(props);this.kind=kind;}
         @Override public InteractionResult use(Level level,Player player,InteractionHand hand){
-            if(player instanceof ServerPlayer p)ToolboxService.open(p,kind);
+            if(player instanceof ServerPlayer p){
+                if(p.isShiftKeyDown())ToolboxService.context(p,kind);
+                else ToolboxService.handle(p,new ToolboxPackets.Action("refresh","",0));
+            }
             return InteractionResult.SUCCESS;
         }
         @Override public InteractionResult useOn(UseOnContext context){
             if(context.getPlayer() instanceof ServerPlayer p){
-                if(p.isShiftKeyDown())ToolboxService.open(p,kind);
+                if(p.isShiftKeyDown())ToolboxService.context(p,kind);
                 else ToolboxService.click(p,kind,context.getClickedPos(),false);
             }
             return InteractionResult.SUCCESS;

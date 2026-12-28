@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1-alpha — Instant Terrain Editing
+
+- Okamžité použití všech sedmi nástrojů z hotbaru bez velkého toolboxu.
+- Obrys štětce před použitím a CZ/EN instrukce nad hotbarem.
+- Pravé kliknutí připraví náhled, samostatný Enter jej potvrdí až po úplném přijetí. X ruší nebo vrací probíhající zápis.
+- Přemapovatelné klávesy pro potvrzení, zrušení, velikost, kontextové menu a Undo/Redo.
+- Flatten přebírá výšku zvoleného povrchu, Smooth používá okolní výšky a automatický přechod, Raise/Lower standardně mění výšku o jeden blok.
+- Vegetation ve výchozím stavu odstraňuje podporované rostliny pouze v potvrzené oblasti; stavby chrání původní kontroly.
+- Malé kontextové menu (R / Shift + pravé kliknutí), přesná výška Raise/Lower, výběr/štětec, ochrany a zachovaný updater.
+- Zachované položky, kreativní kategorie, limity, serverová oprávnění, přesný náhled, Undo/Redo a rollback.
+- Nový klientský herní scénář se skutečnou myší/klávesnicí pro všech sedm nástrojů; zachované regresní testy pokročilého toolboxu.
+- Klient a server vyžadují stejnou verzi 0.2.1 kvůli rozšířenému protokolu menu.
+
+
 ## 0.2.0-alpha — Terrain Toolbox
 
 - Přidáno sedm samostatných nástrojů: Selection Wand, Flatten Tool, Smooth Tool,

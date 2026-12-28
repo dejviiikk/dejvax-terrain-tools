@@ -21,11 +21,11 @@ public final class ToolboxPackets {
         },b->new Action(b.readUtf(24),b.readUtf(2048),b.readLong()));
         public Type<? extends CustomPacketPayload> type(){return TYPE;}
     }
-    public record View(String json,boolean open) implements CustomPacketPayload {
+    public record View(String json,boolean open,boolean compact) implements CustomPacketPayload {
         public static final Type<View> TYPE=new Type<>(TerrainItems.id("view"));
         public static final StreamCodec<RegistryFriendlyByteBuf,View> CODEC=StreamCodec.of((b,p)->{
-            b.writeUtf(p.json,16000);b.writeBoolean(p.open);
-        },b->new View(b.readUtf(16000),b.readBoolean()));
+            b.writeUtf(p.json,16000);b.writeBoolean(p.open);b.writeBoolean(p.compact);
+        },b->new View(b.readUtf(16000),b.readBoolean(),b.readBoolean()));
         public Type<? extends CustomPacketPayload> type(){return TYPE;}
     }
     public record Preview(long revision,int page,int total,List<Ghost> ghosts) implements CustomPacketPayload {

@@ -1,75 +1,90 @@
-# Dejvax Terrain Tools — 0.2.0 ALPHA
+# Dejvax Terrain Tools — 0.2.1 ALPHA
 
-**Terrain Toolbox · Smart Terraforming · [machihatten.me](https://machihatten.me)**
+**Instant Terrain Editing · Smart Terraforming · [machihatten.me](https://machihatten.me)**
 
-Nástroje pro **Minecraft Java 26.3**, **Fabric** a **Javu 25**. Terén upravujete
-samostatnými předměty a grafickým toolboxem, bez povinných příkazů a bez AI.
-Výpočty původního enginu 0.1.0 zůstávají zachované; plánování, ověřování,
-provádění i vracení rozsáhlých změn nově probíhají postupně na serveru.
+Nástroje pro **Minecraft Java 26.3**, **Fabric** a **Javu 25**. Sedm existujících
+nástrojů je okamžitě použitelných z hotbaru. Základní práce probíhá přímo ve světě,
+bez toolboxu, povinných příkazů a bez AI. Klient i server musí používat stejnou
+verzi modu; síťový protokol 0.2.1 rozlišuje malé kontextové menu.
 
 ## Instalace
 
 1. Nainstalujte Minecraft **26.3**, Javu **25** a Fabric Loader **0.20.1+**.
 2. Do `mods` vložte **Fabric API pro 26.3**; ověřená verze je `0.170.0+26.3`.
 3. Z [GitHub Releases](https://github.com/dejviiikk/dejvax-terrain-tools/releases)
-   stáhněte `dejvax-terrain-tools-0.2.0-alpha.jar` a vložte jej do `mods`.
+   stáhněte `dejvax-terrain-tools-0.2.1-alpha.jar` a vložte jej do `mods`.
    Starý JAR 0.1.0 odeberte. Kontrolní součet je v přiloženém `SHA256SUMS.txt`.
 
 Mod patří na klienta i Fabric server; v singleplayeru pracuje s integrovaným
 serverem. Pro editování potřebujete oprávnění **gamemaster / OP úrovně 2**,
 případně zapnuté cheaty v singleplayeru. Samotné držení nástroje oprávnění nedává.
 
-## Sedm samostatných nástrojů
+## Okamžité ovládání z hotbaru
 
-V kreativním inventáři otevřete kategorii **Dejvax Terrain Tools**. Nástroje
-nejsou přidané do vanilla kategorií a zůstávají dostupné v globálním hledání,
-včetně hledání `dejvax_terrain_tools:`. Každý má vlastní originální pixelovou
-texturu 32 × 32, tooltip a toolbox s odpovídajícím nastavením.
+V kreativním inventáři otevřete vlastní kategorii **Dejvax Terrain Tools**.
+Zachováno je všech sedm položek, jejich identifikátory a textury i globální hledání
+`dejvax_terrain_tools:`. Registrace bloků se nemění.
 
-| Předmět | Použití |
+1. Vezměte nástroj do hlavní ruky a namiřte na povrch. Modrý obrys sleduje
+   hranici štětce; nad hotbarem vidíte jednoduché pokyny a velikost.
+2. **Pravé kliknutí** vytvoří přesný náhled. Svět se nezmění. Další pravé
+   kliknutí pouze připraví nový náhled; ani držení tlačítka nic nepotvrdí.
+3. Prohlédněte změny přímo ve světě: **červená** odstranění, **zelená** přidání,
+   **oranžová** změna materiálu. **Enter** provede výslovné potvrzení až po
+   přijetí celého náhledu. Server plán znovu vypočítá a ověří.
+4. **X** náhled nebo probíhající operaci zruší. Během zápisu spustí rollback.
+   Levé kliknutí terénním nástrojem na blok také ruší a blok nerozbije.
+5. **[ / ]** rychle zmenší/zvětší poloměr štětce v rozsahu **1–31**.
+   Změna velikosti ruší starý náhled; nové pravé kliknutí připraví nový.
+6. **Z / Y** provedou Undo/Redo bez otevírání menu. **R** nebo
+   **Shift + pravé kliknutí** otevře malé kontextové nastavení.
+
+Klávesy lze přemapovat v nastavení Minecraftu v kategorii Dejvax Terrain Tools.
+HUD zobrazuje skutečné přiřazení. Nastavení se pamatují samostatně pro každý
+nástroj po dobu relace. Přepnutí na jiný terénní nástroj zahodí nepotvrzený náhled.
+Zrušení klávesou X zůstává dostupné i po přepnutí na běžnou položku.
+
+| Nástroj | Základní použití |
 | --- | --- |
-| **Selection Wand / Výběrová hůlka** | Levým kliknutím vyberte první roh, pravým druhý. Blok se při tom nerozbije. GUI nabízí výběr rohů, zrušení výběru a uložení/odebrání ochrany. |
-| **Flatten Tool / Zarovnávací nástroj** | Zadejte cílovou výšku Y, potvrďte její uložení a vytvořte náhled rovné stavební plochy. |
-| **Smooth Tool / Vyhlazovací nástroj** | Vyhlazení výšek podle původního okolí 3 × 3, s nastavitelnou silou. |
-| **Raise Tool / Zvyšovací nástroj** | Zvednutí terénu o 1–32 bloků podle síly. |
-| **Lower Tool / Snižovací nástroj** | Snížení terénu o 1–32 bloků podle síly. |
-| **Vegetation Tool / Vegetační nástroj** | Výběr rostlin, listí, stromů nebo veškeré podporované vegetace. |
-| **Terrain Inspector / Inspektor terénu** | Výška povrchu Y a sklon ve stupních, s nastavitelným poloměrem měření. Svět nemění. |
+| **Selection Wand / Výběrová hůlka** | Levé kliknutí vybere první roh, pravé druhý, bez ničení bloků. Modrý kvádr ukazuje výběr. Malé menu nabízí uložit/odebrat ochranu nebo vyčistit výběr. |
+| **Flatten Tool / Zarovnávací nástroj** | Automaticky převezme výšku povrchu vybraného pravým kliknutím. Není potřeba zadávat Y. |
+| **Smooth Tool / Vyhlazovací nástroj** | Najde přirozený přechod podle původních okolních výšek 3 × 3 a automatického okrajového přechodu. |
+| **Raise Tool / Zvyšovací nástroj** | Výchozí zvýšení o **jeden blok**. Přesnou výšku 1–32 lze uložit v malém menu. |
+| **Lower Tool / Snižovací nástroj** | Výchozí snížení o **jeden blok**, se zachovanou ochranou podzemí. |
+| **Vegetation Tool / Vegetační nástroj** | Náhled a potvrzení odstraní pouze podporované rostliny v oblasti. Výchozí filtr ponechá kmeny a listí; rozšířený filtr lze zvolit v menu. |
+| **Terrain Inspector / Inspektor terénu** | Pravým kliknutím změří povrch a zobrazí výšku a sklon nad hotbarem. Svět nemění. |
 
-Pravým kliknutím nástrojem na terén nastavíte střed štětce a otevřete GUI.
-**Shift + pravé kliknutí**, případně použití do vzduchu, otevře nastavení bez
-změny středu. Hůlka při běžném kliknutí vybírá rohy místo otevření GUI.
-Nastavení se pamatují samostatně pro každý nástroj v aktuální relaci hráče.
+Kontextové menu obsahuje poloměr, použití štětce/výběru, odpovídající přesnou
+volbu nástroje, Undo/Redo, zrušení a zachovaný updater. Základní průchod
+nevyžaduje volbu algoritmu, síly, tvaru ani souřadnic. Původní pokročilý toolbox
+zůstává dostupný přes volitelný `/dtt`; pro základní práci jej nepotřebujete.
+U terénních operací určuje výběr hůlkou rozsah X/Z. Pro ochranu stavby se používá
+celý 3D kvádr včetně Y. Náhled platí 60 sekund od dokončení plánování.
 
-## Postup úpravy bez příkazů
+Podporované jsou běžné trávy, květiny, kapradiny, liány, suché keře, sněhové vrstvy,
+listí a kmeny. Filtr „vše“ zahrnuje i kmeny: dřevěné stavby nejprve explicitně
+označte ochranou. Ostatní bloky vegetační nástroj neodstraňuje.
 
-1. Vezměte nástroj z vlastní kreativní kategorie a klikněte na terén.
-2. V toolboxu zvolte **štětec** nebo **vybranou oblast**. Pro oblast nejprve
-   označte oba rohy hůlkou. U terénních operací určují rohy rozsah X/Z.
-3. Nastavte poloměr **1–31**, tvar **čtverec / kruh / kosočtverec**, sílu **1–100 %**,
-   šířku přechodu **0–16** a povrch **tráva / hlína / kámen / písek / štěrk / jíl**.
-   Tvar se používá také uvnitř obdélníku vybrané oblasti.
-4. U Flatten Tool nastavte a uložte výšku Y. Síla určuje, jak daleko se terén
-   posune k cíli; pro přesné zarovnání použijte **100 %**. Pro rovinu až k okraji
-   nastavte přechod na **0**. U vyhlazení síla určuje posun k průměru.
-5. Zvolte **Vytvořit náhled**. Plánování svět nemění. GUI zobrazuje počet změn;
-   po zavření GUI můžete plán prohlédnout přímo ve světě.
-6. **Modrá** označuje vybranou oblast, **červená** bloky k odstranění,
-   **zelená** bloky k přidání a **oranžová** změny materiálu.
-7. Otevřete stejný nástroj a zvolte **Potvrdit změny**. Náhled platí 60 sekund
-   od dokončení plánování. Server jej před provedením znovu vypočítá a ověří.
-8. **Zpět**, **Znovu**, **Historie** a **Zrušit** jsou přímo v toolboxu. Průběh
-   je vidět v GUI i v HUD. Zrušení během zápisu spustí postupné vrácení již
-   provedené části; vyčkejte na dokončení obnovy.
+## English quick start
 
-U Vegetation Tool síla řídí deterministickou hustotu odstraňování, u změny
-povrchu hustotu přemalování. Běžné trávy, květiny, kapradiny, liány, suché keře,
-sněhové vrstvy, listí a kmeny jsou podporované; ostatní vegetace se nemění.
-Stromy zahrnují kmeny: před tímto režimem označte dřevěné stavby ochranou.
-Nástroje Smooth/Raise/Lower také nabízejí náhled samostatné změny povrchu.
+Minecraft **26.3**, Fabric Loader **0.20.1+**, Fabric API **0.170.0+26.3**, Java **25**.
+Install the matching mod on both client and server; terrain edits require OP level 2.
+Equip any of the seven tools from the Dejvax creative category. Aim to see the brush
+outline. **Right-click** prepares a preview, **Enter** explicitly confirms it,
+and **X** cancels (or rolls back an active edit). Holding right-click never applies
+an edit. **[ / ]** changes brush radius; **Z / Y** is Undo/Redo. **R** or
+**Shift + right-click** opens a small optional settings menu with the updater.
+All keys are rebindable and the HUD shows their current bindings.
 
-Volitelný `/dtt` pouze otevře toolbox. Staré podpříkazy z 0.1.0 byly přesunuté
-do GUI, aby neobcházely dávkové provádění. Pro běžnou práci příkaz nepotřebujete.
+Flatten samples the selected surface height. Smooth uses surrounding heights and
+automatic edge blending. Raise/Lower default to exactly one block. Vegetation
+removes supported plants inside the confirmed footprint; logs/leaves require an
+explicit filter choice. The wand selects corners with left/right click; Inspector
+reports height and slope without changing blocks. No commands or AI are required.
+Previews, server permissions, building/liquid/cave safeguards, bounded transactions,
+Undo/Redo and rollback remain active. Protect builds made from natural materials
+explicitly; third-party claim integrations and downstream physics are outside the
+transaction. Back up important worlds before using this alpha.
 
 ## Ochrana světa
 
@@ -108,7 +123,7 @@ vždy odpovídá celému plánu. U většího výběru nemusí být všechny bu�
 
 ## Kontrola aktualizací
 
-Toolbox → **Aktualizace** používá veřejný endpoint:
+Kontextové menu → **Aktualizace** používá veřejný endpoint:
 
 `https://dejvax-city-building.dejvax.workers.dev/api/updates`
 
@@ -139,7 +154,7 @@ Pomocný skript použije Javu 25 z `PATH`. Alternativně nastavte `JAVA_HOME` na
 a použijte Gradle wrapper: `gradlew.bat build` a `gradlew.bat runClientGameTest`.
 Build obsahuje unit testy a testy v dedikovaném Minecraft serveru. Klientský
 scénář spouští skutečný renderovaný Minecraft 26.3 s izolovaným testovacím světem,
-ovládá GUI, prověřuje nástroje, náhledy, kreativní inventář, ochrany, historii,
+používá skutečný vstup myši/klávesnice pro všech sedm nástrojů bez GUI, prověřuje kontextové menu, přesné náhledy, kreativní inventář, ochrany, historii,
 větší dávky, zrušení, odebrání oprávnění a aktualizační odkazy.
 
 Testovací mixiny jsou pouze v odděleném testovacím modu a nevstupují do distribučního
@@ -148,7 +163,7 @@ pokud existuje, a zobrazí se bez aktivace. Screenshoty jsou v
 `build/run/clientGameTest/screenshots`; nové spuštění testů jejich pracovní složku
 obnoví. Vybrané ověřené snímky jsou v `docs/screenshots`.
 
-Výsledný mod je `build/libs/dejvax-terrain-tools-0.2.0-alpha.jar`.
+Výsledný mod je `build/libs/dejvax-terrain-tools-0.2.1-alpha.jar`.
 `-sources.jar` slouží pouze ke čtení zdrojů. Česká a anglická lokalizace se volí
 podle jazyka Minecraftu. Změny vydání najdete v [CHANGELOG.md](CHANGELOG.md).
 

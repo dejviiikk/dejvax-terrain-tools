@@ -12,6 +12,8 @@ public record BrushSettings(int radius, Shape shape, int strength, int target, i
             || shape==null || material==null || vegetation==null) throw new IllegalArgumentException("terrain.error.settings");
     }
     public static BrushSettings defaults() { return new BrushSettings(4,Shape.CIRCLE,100,64,2,Material.GRASS,Vegetation.PLANTS,false); }
+    public BrushSettings withRadius(int value) { return new BrushSettings(value,shape,strength,target,blend,material,vegetation,selection); }
+    public BrushSettings withTarget(int value) { return new BrushSettings(radius,shape,strength,value,blend,material,vegetation,selection); }
     public boolean includes(Region region,int x,int z) {
         double cx=(region.minX()+region.maxX())/2.0, cz=(region.minZ()+region.maxZ())/2.0;
         double rx=(region.maxX()-region.minX()+1)/2.0, rz=(region.maxZ()-region.minZ()+1)/2.0;
