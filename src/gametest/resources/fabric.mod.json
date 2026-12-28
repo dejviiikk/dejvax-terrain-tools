@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "dejvax_terrain_tools_test",
+  "version": "1.0.0",
+  "name": "Terrain Toolbox Integration Tests",
+  "environment": "*",
+  "mixins": [{"config":"terrain-test.client.mixins.json","environment":"client"}],
+  "entrypoints": {"fabric-gametest": ["me.machihatten.terrain.TerrainServerGameTests"], "fabric-client-gametest": ["me.machihatten.terrain.ToolboxClientGameTest"]}
+}

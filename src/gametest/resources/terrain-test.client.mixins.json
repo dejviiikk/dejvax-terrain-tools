@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "me.machihatten.terrain.test",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["QuietTestWindowMixin", "ChatMessagesAccessor"],
+  "injectors": {"defaultRequire": 1}
+}

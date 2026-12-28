@@ -8,6 +8,6 @@
   "contact": {"homepage": "https://machihatten.me"},
   "license": "All-Rights-Reserved",
   "environment": "*",
-  "entrypoints": {"main": ["me.machihatten.terrain.TerrainTools"]},
+  "entrypoints": {"main": ["me.machihatten.terrain.TerrainTools"], "client": ["me.machihatten.terrain.client.TerrainClient"]},
   "depends": {"fabricloader": ">=0.20.1", "minecraft": "26.3", "java": ">=25", "fabric-api": "*"}
 }

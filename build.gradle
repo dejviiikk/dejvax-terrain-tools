@@ -3,6 +3,10 @@ plugins {
 }
 
 repositories { mavenCentral() }
+loom {
+    splitEnvironmentSourceSets()
+    mods { dejvax_terrain_tools { sourceSet sourceSets.main; sourceSet sourceSets.client } }
+}
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
@@ -27,3 +31,12 @@ java {
 }
 test { useJUnitPlatform() }
 jar { from('LICENSE') }
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'dejvax_terrain_tools_test'
+        enableGameTests = true
+        enableClientGameTests = true
+        eula = true
+    }
+}

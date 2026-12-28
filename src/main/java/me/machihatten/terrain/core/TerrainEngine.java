@@ -69,20 +69,30 @@ public final class TerrainEngine {
 
     public static <S> Plan<S> plan(World<S> w, Region r, List<Region> protectedRegions,
                                    Mode mode, int amount, int blend, S surface) {
+        return planRange(w,r,protectedRegions,mode,amount,blend,surface,r.minX(),r.maxX(),r.minZ(),r.maxZ(),100);
+    }
+    /** Same engine and boundary blending, restricted to one column for bounded server ticks. */
+    public static <S> Plan<S> column(World<S> w, Region r, List<Region> protections,
+                                    Mode mode, int amount, int blend, S surface, int x, int z, int strength) {
+        return planRange(w,r,protections,mode,amount,blend,surface,x,x,z,z,strength);
+    }
+    private static <S> Plan<S> planRange(World<S> w, Region r, List<Region> protectedRegions,
+                                   Mode mode, int amount, int blend, S surface,
+                                   int minX,int maxX,int minZ,int maxZ,int strength) {
         r.validate();
-        if (amount < -2048 || amount > 2048 || blend < 0 || blend > 16)
+        if (amount < -2048 || amount > 2048 || blend < 0 || blend > 16 || strength < 1 || strength > 100)
             throw new IllegalArgumentException("Neplatna vyska nebo sirka prechodu.");
         // Read a halo before planning so smoothing is independent of traversal order.
         Map<Long, Integer> heights = new HashMap<>();
         int halo = 1;
-        for (int x = r.minX() - halo; x <= r.maxX() + halo; x++) {
-            for (int z = r.minZ() - halo; z <= r.maxZ() + halo; z++) {
+        for (int x = minX - halo; x <= maxX + halo; x++) {
+            for (int z = minZ - halo; z <= maxZ + halo; z++) {
                 if (!w.loaded(x, z)) throw new IllegalArgumentException("Nejprve nactete vsechny chunky vyberu.");
                 heights.put(key(x, z), w.height(x, z));
             }
         }
         List<Change<S>> changes = new ArrayList<>();
-        for (int x = r.minX(); x <= r.maxX(); x++) for (int z = r.minZ(); z <= r.maxZ(); z++) {
+        for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) {
             int current = heights.get(key(x, z));
             int target = switch (mode) {
                 case LEVEL -> amount;
@@ -96,6 +106,7 @@ public final class TerrainEngine {
                 }
                 default -> current;
             };
+            target = (int)Math.round(current + (target-current) * strength / 100.0);
             int edge = Math.min(Math.min(x-r.minX(), r.maxX()-x), Math.min(z-r.minZ(), r.maxZ()-z));
             if (blend > 0) {
                 double weight = Math.min(1.0, edge / (double) blend);
